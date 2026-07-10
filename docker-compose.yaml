@@ -10,7 +10,7 @@ networks:
 
 services:
   n8n:
-    image: itaru2622/n8n:latest
+    image: ${img}
     container_name: n8n
     build:
       context: .
