@@ -1,37 +1,38 @@
-vStable ?=$(shell curl -L 'https://api.github.com/repos/n8n-io/n8n/releases?per_page=30' | \
-        jq -r '.[]| select(.prerelease==false and .draft==false) | .tag_name' | sed 's/^n8n@//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+override n8n_ver :=$(if ${n8n_ver},${n8n_ver},$(shell curl -L 'https://api.github.com/repos/n8n-io/n8n/releases?per_page=30' | \
+        jq -r '.[]| select(.prerelease==false and .draft==false) | .tag_name' | sed 's/^n8n@//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1))
 
-base  ?=n8nio/n8n:${vStable}
-img   ?=itaru2622/n8n:latest
+base  ?=n8nio/n8n:${n8n_ver}
+img   ?=itaru2622/n8n:${n8n_ver}
 cName ?=n8n
 
-api_url ?=http://changeme-your-n8n-instance:5678/api/v1
-api_key ?=changeme-to-real-n8n-api-key-for-authz
-
-# HINT: make createUser u=test1
-createUser:
-	curl -X POST -L ${api_url}/users -d '[{ "email": "${u}@example.com", "password":"changeme!${u}"}]' -H 'X-N8N-API-KEY: ${api_key}' -H 'content-type: application/json'
-
+#HINT: make build                 # for latest stable n8n
+#HINT: make build n8n_ver=2.29.10 # for specific n8n_ver
 build: _resolve_alpine
-	#docker build --build-arg base=${base} --build-arg base_alpine=${base_alpine} -t ${img} .
-	docker compose build --build-arg base=${base} --build-arg base_alpine=${base_alpine}
+	img=${img} docker compose build --build-arg n8n_ver=${n8n_ver} --build-arg base=${base} --build-arg base_alpine=${base_alpine}
 
+#HINT: make start                 # for latest stable n8n
+#HINT: make start n8n_ver=2.29.10 # for specific n8n_ver
 start:
-	docker compose up -d ${services}
+	img=${img} docker compose up -d ${services}
 
 stop:
-	docker compose down ${services}
+	img=${img} docker compose down ${services}
 
 stop-with-clean:
-	docker compose down -v
+	img=${img} docker compose down -v
 
+# resolve alpine version which used by n8n base image.
 _resolve_alpine: _pull_base
 	$(eval base_alpine=$(shell docker inspect ${base} | jq -r '.[].Config.Labels["com.docker.dhi.distro"]' | sed 's/-/:/'))
 	@echo "########## base_alpine: ${base_alpine}"
+
+# needs to pull before docker inspect
 _pull_base:
 	-docker pull ${base}
 	-sleep 1
 
 echo: _resolve_alpine
-	@echo "base: ${base}"
+	@echo "n8n_ver:     ${n8n_ver}"
+	@echo "base:        ${base}"
 	@echo "base_alpine: ${base_alpine}"
+	@echo "img:         ${img}"
