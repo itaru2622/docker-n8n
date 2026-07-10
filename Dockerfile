@@ -26,7 +26,7 @@ COPY --from=build /usr/lib/libapk.so* /usr/lib/
 
 USER root
 RUN mkdir -p /opt/n8n /data; chown node:node /opt/n8n /data
-RUN apk add bash
+RUN apk add bash make
 
 USER node
 
@@ -35,3 +35,6 @@ ENV N8N_USER_FOLDER=/opt/n8n
 
 VOLUME /opt/n8n
 VOLUME /data
+
+ARG base
+LABEL org.opencontainers.image.base.name=${base}
