@@ -40,7 +40,7 @@ services:
      - N8N_RUNNERS_EXTERNAL_ALLOW=*
      - N8N_RUNNERS_BUILTINS_DENY=
      #
-     - N8N_HOST=0.0.0.0
+     - N8N_HOST=${N8N_HOST:-0.0.0.0}
      - N8N_SECURE_COOKIE=false
      # runner
      - N8N_RUNNERS_ENABLED=true
