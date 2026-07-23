@@ -13,12 +13,12 @@ cName ?=n8n
 start-with-build: build start
 
 #HINT: make build                 # for latest stable n8n
-#HINT: make build n8n_ver=2.29.10 # for specific n8n_ver
+#HINT: make build n8n_ver=2.31.5 # for specific n8n_ver
 build: _resolve_alpine
 	img=${img} docker compose build --build-arg n8n_ver=${n8n_ver} --build-arg base=${base} --build-arg base_alpine=${base_alpine}
 
 #HINT: make start                 # for latest stable n8n
-#HINT: make start n8n_ver=2.29.10 # for specific n8n_ver
+#HINT: make start n8n_ver=2.31.5 # for specific n8n_ver
 start:
 	img=${img} N8N_HOST=${N8N_HOST} docker compose up -d ${services}
 
